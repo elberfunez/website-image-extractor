@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Extractor</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 600px;
+      width: 100%;
+      padding: 40px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #999;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      color: #555;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 150px;
+      transition: border-color 0.3s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .hint {
+      color: #999;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e0e0e0;
+    }
+
+    .progress-section {
+      display: none;
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 2px solid #f0f0f0;
+    }
+
+    .progress-section.active {
+      display: block;
+    }
+
+    .progress-item {
+      margin-bottom: 15px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .progress-label-text {
+      color: #555;
+      font-weight: 500;
+    }
+
+    .progress-label-count {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .status-message {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status-message.active {
+      display: block;
+    }
+
+    .status-message.loading {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+
+    .status-message.success {
+      background: #e8f5e9;
+      color: #388e3c;
+    }
+
+    .status-message.error {
+      background: #ffebee;
+      color: #d32f2f;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .download-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: #667eea;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .download-link:hover {
+      background: #764ba2;
+    }
+
+    .log-section {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .log-section.active {
+      display: block;
+    }
+
+    .log-title {
+      color: #555;
+      font-weight: 500;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .log-content {
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 12px;
+      color: #555;
+      max-height: 300px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    .log-line {
+      margin-bottom: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #999;
+      padding: 20px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Image Extractor</h1>
+    <p class="subtitle">Scrape images from multiple websites and download them as a zip</p>
+
+    <div id="form-section">
+      <div class="form-group">
+        <label for="urls">Website URLs</label>
+        <textarea
+          id="urls"
+          placeholder="Paste your URLs here, one per line&#10;&#10;Example:&#10;https://example.com&#10;https://another.com&#10;https://more.com"
+        ></textarea>
+        <p class="hint">Enter one URL per line. HTTPS is recommended.</p>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-primary" id="startBtn" onclick="startScraping()">
+          Start Scraping
+        </button>
+        <button class="btn-secondary" id="clearBtn" onclick="clearUrls()">
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <div id="progress-section" class="progress-section">
+      <div class="progress-item">
+        <div class="progress-label">
+          <span class="progress-label-text">Websites Processed</span>
+          <span class="progress-label-count"><span id="websiteCount">0</span>/<span id="websiteTotal">0</span></span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="websiteProgress"></div>
+        </div>
+      </div>
+
+      <div class="progress-item">
+        <div class="progress-label">
+          <span class="progress-label-text">Images Downloaded</span>
+          <span class="progress-label-count"><span id="imageCount">0</span>/<span id="imageTotal">0</span></span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="imageProgress"></div>
+        </div>
+      </div>
+
+      <div class="status-message loading" id="statusMessage">
+        <span class="spinner"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
+
+      <div class="log-section" id="logSection">
+        <div class="log-title">Activity Log</div>
+        <div class="log-content" id="logContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let isRunning = false;
+
+    function startScraping() {
+      const urlsText = document.getElementById('urls').value.trim();
+      if (!urlsText) {
+        alert('Please enter at least one URL');
+        return;
+      }
+
+      const urls = urlsText
+        .split('\n')
+        .map(url => url.trim())
+        .filter(url => url.length > 0);
+
+      if (urls.length === 0) {
+        alert('Please enter at least one valid URL');
+        return;
+      }
+
+      isRunning = true;
+      document.getElementById('form-section').style.display = 'none';
+      document.getElementById('progress-section').classList.add('active');
+      document.getElementById('startBtn').disabled = true;
+      clearLog();
+
+      socket.emit('start-scraping', { urls });
+    }
+
+    function clearUrls() {
+      document.getElementById('urls').value = '';
+      document.getElementById('urls').focus();
+    }
+
+    function clearLog() {
+      document.getElementById('logContent').innerHTML = '';
+    }
+
+    function addLog(message) {
+      const logContent = document.getElementById('logContent');
+      document.getElementById('logSection').classList.add('active');
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      line.textContent = message;
+      logContent.appendChild(line);
+      logContent.scrollTop = logContent.scrollHeight;
+    }
+
+    socket.on('connect', () => {
+      console.log('Connected to server');
+    });
+
+    socket.on('websites-total', (data) => {
+      document.getElementById('websiteTotal').textContent = data.total;
+      addLog(`Processing ${data.total} website(s)`);
+    });
+
+    socket.on('website-progress', (data) => {
+      document.getElementById('websiteCount').textContent = data.current;
+      const percent = (data.current / parseInt(document.getElementById('websiteTotal').textContent)) * 100;
+      document.getElementById('websiteProgress').style.width = percent + '%';
+      addLog(`[${data.current}/${data.total}] ${data.url}`);
+    });
+
+    socket.on('images-total', (data) => {
+      document.getElementById('imageTotal').textContent = data.total;
+      addLog(`Found ${data.total} unique images`);
+    });
+
+    socket.on('image-progress', (data) => {
+      document.getElementById('imageCount').textContent = data.current;
+      const percent = (data.current / parseInt(document.getElementById('imageTotal').textContent)) * 100;
+      document.getElementById('imageProgress').style.width = percent + '%';
+      addLog(`Downloading: ${data.filename}`);
+    });
+
+    socket.on('log', (data) => {
+      addLog(data.message);
+    });
+
+    socket.on('complete', (data) => {
+      isRunning = false;
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.className = 'status-message success active';
+      statusEl.innerHTML = `
+        ✓ Complete! Downloaded ${data.successCount} images
+        <br><a href="/download/${data.zipFile}" class="download-link" download>Download ZIP</a>
+      `;
+      addLog('Scraping complete!');
+    });
+
+    socket.on('error', (data) => {
+      isRunning = false;
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.className = 'status-message error active';
+      statusEl.innerHTML = `✗ Error: ${data.message}`;
+      addLog(`Error: ${data.message}`);
+    });
+  </script>
+</body>
+</html>
